@@ -172,7 +172,7 @@ static int32_t mj_worker_thread(void* ctx) {
 #define size 32
     uint8_t tx[size + 1] = {0};
 
-    FURI_LOG_D(TAG, "Starting optimized carrier jamming");
+    FURI_LOG_D(TAG, "Starting optimized carrier jamming in mode '%s'", jam_types[plugin_state->jam_type]);
 
     if(plugin_state->jam_type == 3) {
         char tmp[128];
@@ -219,11 +219,14 @@ static int32_t mj_worker_thread(void* ctx) {
     uint8_t current_channel = 0;
     uint8_t limit = hopping_channels_len[plugin_state->jam_type];
     
+    FURI_LOG_D(TAG, "Channel Limit: %d", limit);
+
     nrf24_set_tx_mode(nrf24_HANDLE);
 
     while(!plugin_state->close_thread_please) {
         for(int ch = 0; ch < limit && !plugin_state->close_thread_please; ch++) {
             current_channel = hopping_channels[ch];
+            FURI_LOG_T(TAG, "Jamming channel %d", current_channel);
             if(plugin_state->jam_type == 3) {
                 for(int wifi_ch = (plugin_state->wifi_channel * 5) + 1;
                     wifi_ch < (plugin_state->wifi_channel * 5) + 23 &&
@@ -358,12 +361,12 @@ int32_t jammer_app(void* p) {
                             plugin_state->select_file_on_next_render = false;
                             FuriString* path;
                             path = furi_string_alloc();
-                            furi_string_set(path, "/ext/");
+                            furi_string_set(path, "/data/");
                             DialogsFileBrowserOptions browser_options;
                             dialog_file_browser_set_basic_options(
                                 &browser_options, ".txt", &I_badusb_10px);
                             browser_options.hide_ext = false;
-                            browser_options.base_path = "/ext/";
+                            browser_options.base_path = "/data/";
                             furi_delay_ms(1000);
                             bool ret =
                                 dialog_file_browser_show(dialogs, path, path, &browser_options);
